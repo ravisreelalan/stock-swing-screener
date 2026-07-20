@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Swing Screener</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+  header {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .disclaimer {
+    margin: 12px 16px;
+    padding: 10px 12px;
+    background: #2d1a1a;
+    border: 1px solid #5a2626;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f2b8b5;
+  }
+  .card {
+    margin: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 12px;
+  }
+  label:first-child { margin-top: 0; }
+  textarea, input {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+  .row > div { flex: 1; }
+  button.primary {
+    width: 100%;
+    margin-top: 16px;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.primary:disabled { opacity: 0.5; }
+  .status {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 14px 16px;
+  }
+  .result {
+    margin: 10px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .result.pass { border-left-color: var(--green); }
+  .result.fail { border-left-color: var(--red); opacity: 0.75; }
+  .result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .badge.pass { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge.fail { background: rgba(248,81,73,0.15); color: var(--red); }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .metrics b { color: var(--text); }
+  .reasons {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--red);
+  }
+  section#results { margin-top: 8px; }
+  .section-title {
+    margin: 18px 16px 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Swing Screener</h1>
+  <p>Technical setup finder — not a prediction tool</p>
+</header>
+
+<div class="disclaimer">
+  Not financial advice. This is a technical filter based on common swing-trading
+  criteria (trend, RSI, pullback, volume). Meeting the criteria is not a buy
+  signal. Do your own research before trading.
+</div>
+
+<div class="card">
+  <label for="tickers">Tickers (comma-separated)</label>
+  <textarea id="tickers" placeholder="AAPL, MSFT, NVDA, AMD, GOOGL">AAPL, MSFT, NVDA, AMD, GOOGL, AMZN, META, TSLA, JPM, V</textarea>
+
+  <div class="row">
+    <div>
+      <label for="riskPct">Stop-loss %</label>
+      <input id="riskPct" type="number" value="5" step="0.5">
+    </div>
+    <div>
+      <label for="rewardPct">Target %</label>
+      <input id="rewardPct" type="number" value="10" step="0.5">
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label for="rsiLow">RSI min</label>
+      <input id="rsiLow" type="number" value="40">
+    </div>
+    <div>
+      <label for="rsiHigh">RSI max</label>
+      <input id="rsiHigh" type="number" value="60">
+    </div>
+  </div>
+
+  <label for="minVolume">Min avg daily volume</label>
+  <input id="minVolume" type="number" value="500000" step="50000">
+
+  <button class="primary" id="runBtn" onclick="runScreen()">Run Screener</button>
+</div>
+
+<div id="statusMsg" class="status"></div>
+<section id="results"></section>
+
+<script>
+// ---- Technical calculations (mirrors screener.py logic) ----
+
+function sma(values, period) {
+  if (values.length < period) return null;
+  const slice = values.slice(values.length - period);
+  return slice.reduce((a, b) => a + b, 0) / period;
+}
+
+function rsi(closes, period) {
+  if (closes.length < period + 1) return null;
+  let gains = 0, losses = 0;
+  // Use the most recent `period` deltas (simple average RSI, matches pandas .rolling().mean())
+  const deltas = [];
+  for (let i = 1; i < closes.length; i++) deltas.push(closes[i] - closes[i - 1]);
+  const recent = deltas.slice(deltas.length - period);
+  recent.forEach(d => {
+    if (d > 0) gains += d; else losses += -d;
+  });
+  const avgGain = gains / period;
+  const avgLoss = losses / period;
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+// ---- Data fetch ----
+// Yahoo Finance chart endpoint via a CORS proxy (public proxy shown for demo;
+// see README for how to swap in your own proxy or backend for reliability).
+const PROXY = "https://corsproxy.io/?url=";
+const YF_BASE = "https://query1.finance.yahoo.com/v8/finance/chart/";
+
+async function fetchDaily(ticker) {
+  const url = PROXY + encodeURIComponent(
+    `${YF_BASE}${ticker}?range=6mo&interval=1d`
+  );
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const result = json?.chart?.result?.[0];
+  if (!result) throw new Error("no data");
+  const closes = result.indicators.quote[0].close.filter(c => c != null);
+  const volumes = result.indicators.quote[0].volume.filter(v => v != null);
+  return { closes, volumes };
+}
+
+// ---- Screening ----
+
+async function screenTicker(ticker, cfg) {
+  const r = { ticker, passed: false, reasons: [] };
+  try {
+    const { closes, volumes } = await fetchDaily(ticker);
+    if (closes.length < 55) {
+      r.reasons.push("insufficient price history");
+      return r;
+    }
+    const price = closes[closes.length - 1];
+    const sma50 = sma(closes, 50);
+    const rsiVal = rsi(closes, 14);
+    const recentHigh = Math.max(...closes.slice(-20));
+    const avgVolume = volumes.slice(-30).reduce((a, b) => a + b, 0) / Math.min(30, volumes.length);
+    const pullbackPct = ((recentHigh - price) / recentHigh) * 100;
+
+    r.price = price;
+    r.sma50 = sma50;
+    r.rsi = rsiVal;
+    r.pullbackPct = pullbackPct;
+    r.avgVolume = avgVolume;
+
+    if (!(price > sma50)) r.reasons.push(`price below ${cfg.smaLabel}-day SMA`);
+    if (!(rsiVal >= cfg.rsiLow && rsiVal <= cfg.rsiHigh)) r.reasons.push(`RSI outside ${cfg.rsiLow}-${cfg.rsiHigh}`);
+    if (!(pullbackPct >= 5 && pullbackPct <= 15)) r.reasons.push("pullback outside 5-15%");
+    if (!(avgVolume >= cfg.minVolume)) r.reasons.push(`avg volume below ${cfg.minVolume.toLocaleString()}`);
+
+    r.passed = r.reasons.length === 0;
+    r.stopPrice = price * (1 - cfg.riskPct / 100);
+    r.targetPrice = price * (1 + cfg.rewardPct / 100);
+  } catch (e) {
+    r.reasons.push("data fetch failed: " + e.message);
+  }
+  return r;
+}
+
+async function runScreen() {
+  const btn = document.getElementById("runBtn");
+  const statusEl = document.getElementById("statusMsg");
+  const resultsEl = document.getElementById("results");
+  resultsEl.innerHTML = "";
+  btn.disabled = true;
+
+  const tickers = document.getElementById("tickers").value
+    .split(",").map(t => t.trim().toUpperCase()).filter(Boolean);
+
+  const cfg = {
+    riskPct: parseFloat(document.getElementById("riskPct").value),
+    rewardPct: parseFloat(document.getElementById("rewardPct").value),
+    rsiLow: parseFloat(document.getElementById("rsiLow").value),
+    rsiHigh: parseFloat(document.getElementById("rsiHigh").value),
+    minVolume: parseFloat(document.getElementById("minVolume").value),
+    smaLabel: 50,
+  };
+
+  const results = [];
+  for (let i = 0; i < tickers.length; i++) {
+    statusEl.textContent = `Screening ${tickers[i]} (${i + 1}/${tickers.length})...`;
+    const r = await screenTicker(tickers[i], cfg);
+    results.push(r);
+  }
+  statusEl.textContent = `Done — ${results.filter(r => r.passed).length} of ${tickers.length} met criteria`;
+  renderResults(results, cfg);
+  btn.disabled = false;
+}
+
+function renderResults(results, cfg) {
+  const resultsEl = document.getElementById("results");
+  resultsEl.innerHTML = "";
+
+  const passed = results.filter(r => r.passed);
+  const failed = results.filter(r => !r.passed);
+
+  if (passed.length) {
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.textContent = `Candidates (${passed.length})`;
+    resultsEl.appendChild(title);
+    passed.forEach(r => resultsEl.appendChild(renderCard(r)));
+  }
+  if (failed.length) {
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.textContent = `Did not meet criteria (${failed.length})`;
+    resultsEl.appendChild(title);
+    failed.forEach(r => resultsEl.appendChild(renderCard(r)));
+  }
+}
+
+function renderCard(r) {
+  const div = document.createElement("div");
+  div.className = "result " + (r.passed ? "pass" : "fail");
+
+  let html = `<div class="result-head"><span>${r.ticker}</span>
+    <span class="badge ${r.passed ? "pass" : "fail"}">${r.passed ? "CANDIDATE" : "SKIPPED"}</span></div>`;
+
+  if (r.price != null) {
+    const rr = r.passed ? ((r.targetPrice - r.price) / (r.price - r.stopPrice)).toFixed(1) : null;
+    html += `<div class="metrics">
+      <div>Price: <b>$${r.price.toFixed(2)}</b></div>
+      <div>50-day SMA: <b>$${r.sma50.toFixed(2)}</b></div>
+      <div>RSI(14): <b>${r.rsi.toFixed(1)}</b></div>
+      <div>Pullback: <b>${r.pullbackPct.toFixed(1)}%</b></div>
+      <div>Avg volume: <b>${Math.round(r.avgVolume).toLocaleString()}</b></div>
+      ${r.passed ? `<div>Stop: <b>$${r.stopPrice.toFixed(2)}</b></div>
+      <div>Target: <b>$${r.targetPrice.toFixed(2)}</b></div>
+      <div>R:R <b>1:${rr}</b></div>` : ""}
+    </div>`;
+  }
+  if (r.reasons.length) {
+    html += `<div class="reasons">${r.reasons.join(" · ")}</div>`;
+  }
+  div.innerHTML = html;
+  return div;
+}
+</script>
+
+</body>
+</html>
